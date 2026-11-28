@@ -143,3 +143,40 @@ def test_admin_endpoints_fail_closed_without_secret_or_on_get(client):
             os.environ.pop("ADMIN_SECRET_TOKEN", None)
         else:
             os.environ["ADMIN_SECRET_TOKEN"] = old_secret
+
+
+def test_static_security_blocks_source_files(client):
+    # GT-09: El servidor no debe exponer archivos fuente .py, .env ni configuraciones internas
+    for forbidden in ["/main.py", "/sync_catalogo.py", "/requirements.txt", "/Dockerfile", "/.env.example"]:
+        res = client.get(forbidden)
+        assert res.status_code == 404, f"Archivo interno expuesto indebidamente: {forbidden}"
+    assert client.get("/").status_code == 200
+    assert client.get("/index.html").status_code == 200
+
+
+def test_choco_nsr10_apendice_a4_and_sgc_103km(client):
+    # F-DE-01 / P-03: Verificación oficial Apéndice A-4 y códigos DANE en municipios del Chocó
+    muns = {m["id"]: m for m in client.get("/api/municipios_nsr10").json()}
+    expected = {
+        "quibdo": ("27001", 0.35, 0.35),
+        "bahia_solano": ("27075", 0.45, 0.40),
+        "nuqui": ("27495", 0.45, 0.40),
+        "bajo_baudo": ("27077", 0.45, 0.40),
+        "istmina": ("27361", 0.40, 0.40),
+        "riosucio": ("27615", 0.35, 0.35),
+        "san_jose_del_palmar": ("27660", 0.35, 0.30),
+        "acandi": ("27006", 0.25, 0.25),
+        "unguia": ("27800", 0.25, 0.25),
+        "buenaventura": ("76109", 0.40, 0.35),
+    }
+    for mid, (dane, aa, av) in expected.items():
+        assert muns[mid]["codigo_dane"] == dane
+        assert muns[mid]["aa"] == aa
+        assert muns[mid]["av"] == av
+
+    # P-06 / T-12: Sismo 10 de agosto de 2026 alineado a 103 km oficiales SGC2026pqqmro
+    sismos = client.get("/api/sismos").json()["features"]
+    mainshock = [f for f in sismos if str(f["properties"].get("fecha", "")).startswith("2026-08-10") and f["properties"].get("magnitud", 0) >= 7.0]
+    assert len(mainshock) == 1
+    assert mainshock[0]["properties"]["profundidad"] == 103.0
+    assert mainshock[0]["properties"].get("evento_id") == "SGC2026pqqmro"

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sismo-choco-v91';
+const CACHE_NAME = 'sismo-choco-v92';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -9,7 +9,6 @@ const ASSETS_TO_CACHE = [
   './lib/maplibre-gl.js',
   './lib/maplibre-gl.css',
   './lib/chart.js',
-  './sismicidad_choco_consolidado.geojson',
   './data/choco_base_offline.geojson',
   './data/fallas.geojson',
   './data/municipios_choco_nsr10.json',
@@ -27,12 +26,19 @@ const API_OFFLINE_FALLBACKS = {
   '/api/ml_clusters': './data/ml_clusters_fallback.json'
 };
 
+const PROGRESSIVE_ASSETS_TO_CACHE = ['./sismicidad_choco_consolidado.geojson'];
+
 self.addEventListener('install', event => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      console.log('Precaching offline PWA assets:', CACHE_NAME);
-      return cache.addAll(ASSETS_TO_CACHE);
+    caches.open(CACHE_NAME).then(async cache => {
+      await cache.addAll(ASSETS_TO_CACHE);
+      // Precarga resiliente no bloqueante del catálogo completo para redes rurales 2G/3G (GT-06)
+      Promise.allSettled(
+        PROGRESSIVE_ASSETS_TO_CACHE.map(url =>
+          fetch(url).then(res => (res && res.ok ? cache.put(url, res) : null)).catch(() => null)
+        )
+      );
     })
   );
 });

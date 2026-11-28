@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Si utiliza SismoChocó en investigación o docencia, cite esta versión congelada."
+title: "SismoChocó: Mediación Interactiva de Información Sismológica del Chocó"
+version: "1.0.0-tesis"
+date-released: "2026-11-28"
+license: MIT
+repository-code: "https://github.com/yonathangalvez3657/SismoChoco"
+url: "https://sismochoco.onrender.com/"
+authors:
+  - family-names: "Gálvez Giraldo"
+    given-names: "Yonathan Andrés"
+    affiliation: "Universidad de Caldas, Maestría en Diseño y Creación Interactiva"
+    email: "yonathan.galvez3657@ucaldas.edu.co"
+keywords:
+  - Research through Design
+  - visualización analítica
+  - diseño de información
+  - cartografía crítica
+  - sismología
+  - Chocó
+  - NSR-10

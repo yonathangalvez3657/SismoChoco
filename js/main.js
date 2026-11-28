@@ -575,10 +575,10 @@ function extractInspectorData(object, layerId) {
             lat: samplePt[1],
             accentColor: '#0284C7',
             metrics: [
-                { label: 'Tipo', value: (p.tipo || 'Red').toUpperCase() },
-                { label: 'Ciudad / Eje', value: p.ciudad || p.ruta || 'Chocó' },
-                { label: 'Criticidad', value: p.grupo_nsr10 || 'Estratégica' },
-                { label: 'Estado', value: p.estado || 'Referencial' }
+                { label: 'Tipo / Subtipo', value: [p.tipo ? String(p.tipo).toUpperCase() : 'RED', p.subtipo].filter(Boolean).join(' · ') },
+                { label: 'Jurisdicción', value: p.ciudad || p.departamentos || p.nivel || 'Chocó' },
+                { label: 'Grupo NSR-10', value: p.importancia_nsr10 || 'Línea vital' },
+                { label: 'Vulnerabilidad', value: p.vulnerabilidad || 'Referencial' }
             ],
             compareVal: null,
             compareUnit: ''
@@ -595,7 +595,7 @@ function extractInspectorData(object, layerId) {
             accentColor: '#16A34A',
             metrics: [
                 { label: 'Aa (NSR-10)', value: `${Number(m.aa).toFixed(2)} g` },
-                { label: 'Av (NSR-10)', value: `${Number(m.av).toFixed(2)} g` },
+                { label: 'Av (NSR-10, adim.)', value: `${Number(m.av).toFixed(2)}` },
                 { label: 'Suelo ref.', value: `Tipo ${m.suelo_defecto || 'E'}` },
                 { label: 'Población', value: (m.poblacion || 0).toLocaleString() }
             ],
@@ -1661,7 +1661,7 @@ function renderLayers(options = {}) {
         if(p.anio < currentTime) return false; // Filtra descartando sismos anteriores al año mínimo
         if(p.magnitud < currentMag) return false;
         if(p.profundidad !== undefined && p.profundidad > currentMaxDepth) return false; // Filtro de profundidad hipocentral
-        if(highQualityOnly && p.gap !== undefined && (p.gap > 180 || p.rms > 1.0)) return false;
+        if(highQualityOnly && ((p.gap === undefined || p.gap <= 0 || p.gap > 180) || (p.rms === undefined || p.rms <= 0 || p.rms > 1.0))) return false;
 
         if (vpBounds && f.geometry && Array.isArray(f.geometry.coordinates)) {
             const [lng, lat] = f.geometry.coordinates;
@@ -2122,12 +2122,12 @@ function renderLayers(options = {}) {
             const steps = 48;
             for (let i = 0; i <= steps; i++) {
                 const theta = (i / steps) * 2 * Math.PI;
-                // Coordenadas en plano local centrado en epicentro
-                const lx = aMeters * Math.sin(theta);
-                const ly = bMeters * Math.cos(theta);
-                // Rotación por rumbo de falla (strike)
-                const rx = lx * cosS + ly * sinS;
-                const ry = -lx * sinS + ly * cosS;
+                // Coordenadas en plano local: semieje mayor (aMeters) paralelo al rumbo strikeDeg (azimut desde el Norte)
+                const alongStrike = aMeters * Math.cos(theta);
+                const acrossStrike = bMeters * Math.sin(theta);
+                // Proyección geográfica (E = rx, N = ry) alineada exactamente al rumbo (sinS, cosS)
+                const rx = alongStrike * sinS + acrossStrike * cosS;
+                const ry = alongStrike * cosS - acrossStrike * sinS;
                 // Conversión a grados geográficos
                 const lng = epi[0] + (rx / 1000) / (111.32 * cosLatEpi);
                 const lat = epi[1] + (ry / 1000) / 110.57;
@@ -3092,9 +3092,10 @@ async function loadData() {
     ]);
 
     try {
-        let res = await fetchWithTimeout(API_URL, 8000).catch(() => null);
+        // Estrategia resiliente (P-01): timeout corto a /api/sismos para evitar bloqueo por cold-start y respaldo estático inmediato
+        let res = await fetchWithTimeout(API_URL, 3500).catch(() => null);
         if (!res || !res.ok) {
-            res = await fetch('./sismicidad_choco_consolidado.geojson');
+            res = await fetchWithTimeout('./sismicidad_choco_consolidado.geojson', 15000).catch(() => null);
         }
         if (!res || !res.ok) {
             throw new Error('No fue posible cargar catálogo sísmico ni respaldo local');
@@ -3622,6 +3623,8 @@ if (btnThemeToggle) {
         const isLight = document.body.classList.toggle('theme-light');
         btnThemeToggle.classList.toggle('active', isLight);
         btnThemeToggle.setAttribute('aria-pressed', String(isLight));
+        const labelSpan = btnThemeToggle.querySelector('span');
+        if (labelSpan) labelSpan.innerText = isLight ? 'Oscuro' : 'Claro';
         applyThemeToCharts(isLight);
         savePreferences();
     });
@@ -4677,7 +4680,7 @@ const modalData = {
         </p>
         <ul class="sc-modal-list">
             <li><strong>Sismos de Alta Precisión:</strong> excluye eventos con alta incertidumbre instrumental (GAP &gt; 180° y RMS &gt; 1.0 s) y conserva los registros mejor localizados.</li>
-            <li><strong>Fallas Geológicas:</strong> traza las 11 principales estructuras tectónicas con su potencial sismogénico (Mmax) y franja de retiro referencial.</li>
+            <li><strong>Fallas Geológicas:</strong> traza las 11 principales estructuras tectónicas con su potencial sismogénico (Mmax) y banda exploratoria regional (±5 km, sin valor de retiro legal ni suelo de protección bajo Decreto 1077/2015 ni Ley 70/1993).</li>
             <li><strong>Zonas Anómalas (IA DBSCAN):</strong> identifica agrupamientos densos de eventos cercanos (enjambres o secuencias de réplicas).</li>
             <li><strong>Telemetría FDSN Live:</strong> consulta sismos recientes (M ≥ 3.5 en los últimos 14 días) reportados por redes internacionales.</li>
         </ul>
@@ -4805,7 +4808,7 @@ const modalData = {
                 <div><strong>Intermedio (30 a 70 km):</strong> tono magenta/rosado. Zona de acoplamiento interplaca.</div>
             </li>
             <li class="sc-modal-legend-item">
-                <span class="sc-modal-swatch" style="color:#9333EA; background:#9333EA;"></span>
+                <span class="sc-modal-swatch" style="color:#0072B2; background:#0072B2;"></span>
                 <div><strong>Profundo (&gt; 70 km):</strong> tono púrpura. Eventos en la losa subducida de Nazca. El diámetro del círculo escala con la magnitud.</div>
             </li>
         </ul>
@@ -5024,7 +5027,7 @@ const modalData = {
             <div class="sc-modal-icon-badge">${MODAL_ICONS.shield}</div>
             <div class="sc-modal-title-group">
                 <h2 class="sc-modal-title">Modelo Oficial de Amenaza Sísmica (SGC)</h2>
-                <span class="sc-modal-subtitle">Aceleración máxima esperada en roca (Tr = 475 años · OGC WMS)</span>
+                <span class="sc-modal-subtitle">Aceleración máxima esperada en roca (Tr = 475 años · Servicio REST SGC)</span>
             </div>
         </div>
         <p class="sc-modal-lead">
@@ -5264,7 +5267,7 @@ const modalData = {
                 <div><strong>30 a 70 km (Intermedios):</strong> originados en la interfaz de convergencia entre las placas de Nazca y Sudamérica.</div>
             </li>
             <li class="sc-modal-legend-item">
-                <span class="sc-modal-swatch" style="color:#9333EA; background:#9333EA;"></span>
+                <span class="sc-modal-swatch" style="color:#0072B2; background:#0072B2;"></span>
                 <div><strong>Más de 70 km (Profundos):</strong> sismicidad intraplaca en la losa subducida; se perciben en radios amplios con menor concentración puntual.</div>
             </li>
         </ul>
@@ -5312,7 +5315,7 @@ const modalData = {
                 <div><strong>Centro Asistencial:</strong> hospitales y puestos de salud catalogados como edificaciones indispensables (NSR-10 Grupo IV).</div>
             </li>
             <li class="sc-modal-legend-item">
-                <span class="sc-modal-legend-svg" style="--swatch-color:#9333EA;">${MODAL_ICONS.anchor}</span>
+                <span class="sc-modal-legend-svg" style="--swatch-color:#0072B2;">${MODAL_ICONS.anchor}</span>
                 <div><strong>Muelle / Puerto:</strong> nodos portuarios DIMAR para logística marítima y fluvial.</div>
             </li>
         </ul>
@@ -5395,8 +5398,8 @@ const INFO_MODAL_ACCENTS = {
     fallas: '#B45309',
     calor: '#E11D48',
     shakemap_info: '#E11D48',
-    ml: '#9333EA',
-    profundidad: '#9333EA'
+    ml: '#0072B2',
+    profundidad: '#0072B2'
 };
 
 const INFO_MODAL_PROFILE_CLASSES = {
@@ -5798,14 +5801,21 @@ function calcularEspectroNSR10(Aa, Av, suelo, I = 1.0, periodsOverride = null) {
     } else {
         const tMax = Math.max(4.0, Math.min(10.0, Math.ceil((TL + 0.5) * 10) / 10));
         const step = tMax > 4.5 ? 0.08 : 0.04;
+        const periodSet = new Set([0, parseFloat(T0.toFixed(3)), parseFloat(Tc.toFixed(3)), 1.0, parseFloat(TL.toFixed(3))]);
         for (let t = 0; t <= tMax + 0.001; t += step) {
-            const roundT = parseFloat(t.toFixed(2));
+            periodSet.add(parseFloat(t.toFixed(2)));
+        }
+        const sortedPeriods = Array.from(periodSet).filter(v => Number.isFinite(v) && v >= 0 && v <= tMax + 0.01).sort((a, b) => a - b);
+        for (let i = 0; i < sortedPeriods.length; i++) {
+            const roundT = sortedPeriods[i];
             periods.push(roundT);
             accelerations.push(evalSa(roundT));
         }
     }
 
-    return { Fa, Fv, T0, Tc, TL, SaMax, periods, accelerations };
+    const saAt1s = evalSa(1.0);
+    const requiresSiteStudy = String(suelo || '').toUpperCase() === 'F';
+    return { Fa, Fv, T0, Tc, TL, SaMax, saAt1s, requiresSiteStudy, periods, accelerations };
 }
 
 function updateNSREspectroChart() {
@@ -5830,28 +5840,44 @@ function updateNSREspectroChart() {
     const elSamax = document.getElementById('nsr-samax-val');
     const elAmpComp = document.getElementById('nsr-amplificacion-comparativa');
 
-    if (elT0) elT0.innerText = `${spec.T0.toFixed(2)} s`;
-    if (elTc) elTc.innerText = `${spec.Tc.toFixed(2)} s`;
-    if (elTl) elTl.innerText = `${spec.TL.toFixed(2)} s`;
-    if (elSamax) elSamax.innerText = `${spec.SaMax.toFixed(2)} g`;
+    const isPerfilF = String(suelo || '').toUpperCase() === 'F';
+    if (elT0) elT0.innerText = isPerfilF ? 'Estudio A.2.10' : `${spec.T0.toFixed(2)} s`;
+    if (elTc) elTc.innerText = isPerfilF ? 'Estudio A.2.10' : `${spec.Tc.toFixed(2)} s`;
+    if (elTl) elTl.innerText = isPerfilF ? 'Estudio A.2.10' : `${spec.TL.toFixed(2)} s`;
+    if (elSamax) elSamax.innerText = isPerfilF ? 'Bloqueado (F)' : `${spec.SaMax.toFixed(2)} g`;
+
+    const btnExportCsv = document.getElementById('btn-export-espectro-csv');
+    if (btnExportCsv) {
+        btnExportCsv.disabled = isPerfilF;
+        btnExportCsv.title = isPerfilF
+            ? 'Exportación bloqueada en Perfil F: NSR-10 Sección A.2.10 exige estudio particular de respuesta dinámica de sitio.'
+            : 'Exportar curva espectral NSR-10 en formato CSV auditable con vértices T0, Tc y TL';
+        btnExportCsv.style.opacity = isPerfilF ? '0.55' : '1';
+    }
 
     if (elAmpComp) {
-        const diffPct = Math.round(((spec.SaMax - specRoca.SaMax) / specRoca.SaMax) * 100);
-        if (diffPct > 0) {
-            elAmpComp.innerText = `+${diffPct}% vs Roca`;
-            elAmpComp.style.color = '#38bdf8';
-            elAmpComp.style.background = 'rgba(56, 189, 248, 0.15)';
-            elAmpComp.style.borderColor = 'rgba(56, 189, 248, 0.3)';
-        } else if (diffPct < 0) {
-            elAmpComp.innerText = `${diffPct}% vs Roca`;
-            elAmpComp.style.color = '#32D74B';
-            elAmpComp.style.background = 'rgba(50, 215, 75, 0.15)';
-            elAmpComp.style.borderColor = 'rgba(50, 215, 75, 0.3)';
+        if (isPerfilF) {
+            elAmpComp.innerText = 'Perfil F · Exige Estudio A.2.10';
+            elAmpComp.style.color = '#f87171';
+            elAmpComp.style.background = 'rgba(239, 68, 68, 0.18)';
+            elAmpComp.style.borderColor = 'rgba(239, 68, 68, 0.45)';
         } else {
-            elAmpComp.innerText = `Ref. Roca Base (I=1)`;
-            elAmpComp.style.color = '#94a3b8';
-            elAmpComp.style.background = 'rgba(148, 163, 184, 0.15)';
-            elAmpComp.style.borderColor = 'rgba(148, 163, 184, 0.3)';
+            const diffPlateau = Math.round(((spec.SaMax - specRoca.SaMax) / specRoca.SaMax) * 100);
+            const diff1s = Math.round(((spec.saAt1s - specRoca.saAt1s) / specRoca.saAt1s) * 100);
+            const fmtSign = (v) => (v > 0 ? `+${v}%` : `${v}%`);
+            if (diffPlateau === 0 && diff1s === 0) {
+                elAmpComp.innerText = 'Ref. Roca Base (B, I=1)';
+                elAmpComp.style.color = '#94a3b8';
+                elAmpComp.style.background = 'rgba(148, 163, 184, 0.15)';
+                elAmpComp.style.borderColor = 'rgba(148, 163, 184, 0.3)';
+            } else {
+                // F-DE-03: Indicador dual (meseta corta Fa + periodo T=1.0s Fv) evitando falso verde en suelos blandos D/E
+                elAmpComp.innerText = `Meseta ${fmtSign(diffPlateau)} · T=1s ${fmtSign(diff1s)} vs Roca`;
+                const severeLongPeriod = diff1s >= 40 || String(suelo).toUpperCase() === 'E';
+                elAmpComp.style.color = severeLongPeriod ? '#fbbf24' : '#38bdf8';
+                elAmpComp.style.background = severeLongPeriod ? 'rgba(245, 158, 11, 0.18)' : 'rgba(56, 189, 248, 0.15)';
+                elAmpComp.style.borderColor = severeLongPeriod ? 'rgba(245, 158, 11, 0.42)' : 'rgba(56, 189, 248, 0.32)';
+            }
         }
     }
 
@@ -5947,6 +5973,12 @@ function updateNSREspectroChart() {
         Fa: spec.Fa,
         Fv: spec.Fv,
         SaMax: spec.SaMax,
+        T0: spec.T0,
+        Tc: spec.Tc,
+        TL: spec.TL,
+        lat: m.lat,
+        lng: m.lng,
+        codigo_dane: m.codigo_dane || '',
         periods: spec.periods,
         accelerations: spec.accelerations,
         rocaAccelerations: specRoca.accelerations
@@ -5963,16 +5995,23 @@ function exportarEspectroCSV() {
         alert('Por favor selecciona un municipio para generar el espectro antes de exportar.');
         return;
     }
+    if (String(data.suelo || '').toUpperCase() === 'F') {
+        alert('Exportación bloqueada para Perfil de Suelo F: conforme a NSR-10 Sección A.2.4.2, Tabla A.2.4-1 y Sección A.2.10, este perfil exige un estudio particular de respuesta dinámica de sitio y no admite factores tabulares genéricos Fa/Fv.');
+        return;
+    }
 
+    const genIso = new Date().toISOString();
     let csvContent = "";
-    csvContent += `# ESPECTRO ELASTICO DE DISENO NSR-10 (TITULO A)\r\n`;
-    csvContent += `# Municipio: ${safeCsvField(`${data.municipio} (${data.departamento})`)}\r\n`;
-    csvContent += `# Parametros: Aa=${data.aa}, Av=${data.av}, Fa=${data.Fa}, Fv=${data.Fv}, Perfil_Suelo=${data.suelo}, Importancia_I=${data.I}\r\n`;
-    csvContent += `# Sa_Max_Meseta: ${data.SaMax} g\r\n`;
+    csvContent += `# ESPECTRO ELASTICO DE DISENO NSR-10 (TITULO A) — USO EXPLORATORIO\r\n`;
+    csvContent += `# Municipio: ${safeCsvField(`${data.municipio} (${data.departamento})`)}${data.codigo_dane ? ` | DANE: ${data.codigo_dane}` : ''}\r\n`;
+    csvContent += `# Coordenadas_WGS84: Lat=${data.lat ?? ''}, Lon=${data.lng ?? ''} | Amortiguamiento_zeta=5% | Generado=${genIso}\r\n`;
+    csvContent += `# Parametros: Aa=${data.aa} g, Av=${data.av} (adim.), Fa=${data.Fa}, Fv=${data.Fv}, Perfil_Suelo=${data.suelo}, Importancia_I=${data.I}\r\n`;
+    csvContent += `# Periodos_Control: T0=${Number(data.T0 || 0).toFixed(3)} s, Tc=${Number(data.Tc || 0).toFixed(3)} s, TL=${Number(data.TL || 0).toFixed(3)} s | Sa_Max_Meseta=${data.SaMax} g\r\n`;
+    csvContent += `# Nota_NSR10_A2611: Para periodos T < T0 en diseno convencional se aplica la meseta salvo analisis de modos superiores (NSR-10 A.2.6.1.1).\r\n`;
     csvContent += `Periodo_T_seg,Sa_Diseno_Sitio_g,Sa_Diseno_Sitio_ms2,Sa_Roca_Base_g\r\n`;
 
     for (let i = 0; i < data.periods.length; i++) {
-        const t = data.periods[i].toFixed(2);
+        const t = data.periods[i].toFixed(3);
         const saG = data.accelerations[i].toFixed(3);
         const saMs2 = (data.accelerations[i] * 9.80665).toFixed(3);
         const saRoca = (data.rocaAccelerations && data.rocaAccelerations[i] !== undefined) ? data.rocaAccelerations[i].toFixed(3) : '0.000';
@@ -5996,7 +6035,7 @@ function classifyLiquefaction(licRaw, suelo = '') {
     const raw = String(licRaw || '').trim();
     const low = raw.toLowerCase();
     const isSlopeLow = low.startsWith('baja') && (low.includes('deslizamiento') || low.includes('caída') || low.includes('movimientos'));
-    if (isSlopeLow && suelo !== 'F') {
+    if (isSlopeLow && suelo !== 'F' && suelo !== 'E') {
         return { pillClass: 'normal', uiText: '🟢 Baja (Ladera alta)', potText: `🟢 BAJA EN LICUACIÓN (${raw})` };
     }
     if (low === 'baja' && suelo !== 'F' && suelo !== 'E') {
@@ -6048,11 +6087,11 @@ function updateNSR10Metrics() {
     const geoFeedback = document.getElementById('nsr-geotecnia-feedback');
     
     if (elAa) elAa.innerText = `${m.aa.toFixed(2)} g`;
-    if (elAv) elAv.innerText = `${m.av.toFixed(2)} g`;
-    if (elFa) elFa.innerText = Fa.toFixed(2);
-    if (elFv) elFv.innerText = Fv.toFixed(2);
-    if (elPga) elPga.innerText = `${pgaDiseno} g`;
-    if (elSamaxCard) elSamaxCard.innerText = `${spec.SaMax.toFixed(2)} g`;
+    if (elAv) elAv.innerText = `${m.av.toFixed(2)}`;
+    if (elFa) elFa.innerText = suelo === 'F' ? 'N/A (A.2.10)' : Fa.toFixed(2);
+    if (elFv) elFv.innerText = suelo === 'F' ? 'N/A (A.2.10)' : Fv.toFixed(2);
+    if (elPga) elPga.innerText = suelo === 'F' ? 'Estudio sitio' : `${pgaDiseno} g`;
+    if (elSamaxCard) elSamaxCard.innerText = suelo === 'F' ? 'Bloqueado (Perfil F)' : `${spec.SaMax.toFixed(2)} g`;
 
     // Mapeo explicativo de Grupos de Uso NSR-10
     const usoDescriptions = {
@@ -6112,8 +6151,8 @@ function updateNSR10Metrics() {
             border: '#FF453A'
         },
         'F': {
-            title: 'Perfil F — Suelos Especiales / Licuables / Turbas',
-            desc: 'Requiere estudio de respuesta dinámica de sitio según NSR-10 A.2.4.3. Alta susceptibilidad a colapso de resistencia por presión de poros.',
+            title: 'Perfil F — Suelos Especiales / Licuables / Turbas (Bloqueo Normativo)',
+            desc: 'Conforme a NSR-10 Sección A.2.4.2, Tabla A.2.4-1, A.2.4.5.1 y Sección A.2.10 (y Título H, Cap. H.7 / H.7.4), NO aplican factores tabulares genéricos Fa/Fv. Es obligatorio realizar un estudio particular de respuesta dinámica de sitio.',
             color: '#BF5AF2',
             border: '#BF5AF2'
         }
@@ -6126,7 +6165,7 @@ function updateNSR10Metrics() {
     }
     if (geoCuerpo) {
         let usoText = '';
-        if (I >= 1.50) usoText = ` <br><strong style="color:#ff7b72;">¡Alerta Hospitalaria (I=1.50)!</strong> Obligatorio diseñar con espectro inelástico reducido y aislamiento/disipación de energía sísmica.`;
+        if (I >= 1.50) usoText = ` <br><strong style="color:#ff7b72;">Grupo IV — Edificación Indispensable (I = 1.50, Tabla A.2.5-1):</strong> NSR-10 exige desempeño continuo tras el sismo y control estricto de derivas (A.6.4); el aislamiento sísmico o disipación de energía es altamente recomendable según criterio estructural.`;
         else if (I >= 1.25) usoText = ` <br><strong style="color:#ffd60a;">Uso Comunitario (I=1.25):</strong> Estructura esencial para respuesta ante emergencias y albergue.`;
         geoCuerpo.innerHTML = `${sp.desc}${usoText}`;
     }
@@ -6271,18 +6310,38 @@ function updatePOTMetrics() {
     }
     if (elDestructor) elDestructor.innerText = m.ultimo_destructor;
     
+    const potPrio = computeTerritorialPriorityIndex(m, sismos30km);
     if (elSemaforo) {
-        if (m.aa >= 0.35 || sismos30km >= 50 || m.costero_pacifico) {
-            elSemaforo.className = 'status-pill critico';
-            elSemaforo.innerText = 'CRÍTICO';
-        } else if (m.aa >= 0.25 || sismos30km >= 20) {
-            elSemaforo.className = 'status-pill alerta';
-            elSemaforo.innerText = 'ALTO';
-        } else {
-            elSemaforo.className = 'status-pill normal';
-            elSemaforo.innerText = 'MEDIO';
-        }
+        elSemaforo.className = `status-pill ${potPrio.pillClass}`;
+        elSemaforo.innerText = `${potPrio.label} (${potPrio.score}/10)`;
+        elSemaforo.title = potPrio.formulaSummary;
     }
+}
+
+// Índice multicriterio transparente de Prioridad Territorial (GT-01: evita saturación 31/31)
+function computeTerritorialPriorityIndex(m, sismos30km = 0) {
+    const suelo = String((m && m.suelo_defecto) || 'E').toUpperCase();
+    const fac = getFactoresSitioNSR10(Number(m && m.aa) || 0.35, Number(m && m.av) || 0.35, suelo);
+    const pgaSup = fac.Fa * (Number(m && m.aa) || 0.35);
+    let score = 0;
+    const parts = [];
+    if (pgaSup >= 0.40) { score += 2; parts.push('PGA>=0.40g(+2)'); }
+    else if (pgaSup >= 0.35) { score += 1; parts.push('PGA>=0.35g(+1)'); }
+    if (suelo === 'E' || suelo === 'F') { score += 2; parts.push(`Suelo ${suelo}(+2)`); }
+    else if (suelo === 'D') { score += 1; parts.push('Suelo D(+1)'); }
+    if (m && m.costero_pacifico) { score += 2; parts.push('Litoral tsunami(+2)'); }
+    if (m && m.aislamiento_modal) { score += 2; parts.push('Aislamiento modal(+2)'); }
+    if (m && /categor[ií]a\s+6/i.test(String(m.categoria_ley617 || ''))) { score += 1; parts.push('Cat.6(+1)'); }
+    if (Number(sismos30km) >= 50) { score += 1; parts.push('Sismicidad>=50(+1)'); }
+    const pillClass = score >= 7 ? 'critico' : (score >= 5 ? 'alerta' : 'normal');
+    const label = score >= 7 ? 'PRIORIDAD MÁXIMA' : (score >= 5 ? 'PRIORIDAD ALTA' : 'PRIORIDAD MODERADA');
+    return {
+        score,
+        maxScore: 10,
+        pillClass,
+        label,
+        formulaSummary: `Índice exploratorio multicriterio (${score}/10): ${parts.join(' + ') || 'Base'}. Diferencia exposición y capacidad local dentro de amenaza sísmica Alta NSR-10.`
+    };
 }
 
 function openFichaPOTModal() {
@@ -6301,20 +6360,31 @@ function openFichaPOTModal() {
         lat: 5.6947, lng: -76.6611
     };
 
-    // Calcular sismos cercanos (radio 50 km)
+    // Calcular sismos cercanos en radio de cabecera (<=30 km, coherente con panel) y entorno subregional (<=50 km) (GT-03)
+    let sismos30km = 0;
+    let maxMag30km = 0;
     let sismos50km = 0;
     let maxMag50km = 0;
     if (mapData && mapData.features) {
         mapData.features.forEach(f => {
             const c = f.geometry.coordinates;
             const dist = haversineDistanceKm(m.lat, m.lng, c[1], c[0]);
+            const mag = f.properties.magnitud || 0;
+            if (dist <= 30) {
+                sismos30km++;
+                if (mag > maxMag30km) maxMag30km = mag;
+            }
             if (dist <= 50) {
                 sismos50km++;
-                const mag = f.properties.magnitud || 0;
                 if (mag > maxMag50km) maxMag50km = mag;
             }
         });
     }
+    const potPrioFicha = computeTerritorialPriorityIndex(m, sismos30km);
+    const geoLow = String(m.geologia || '').toLowerCase();
+    const isLadera = geoLow.includes('cordillera') || geoLow.includes('ladera') || geoLow.includes('roca') || String(m.suelo_defecto || '') === 'B' || String(m.suelo_defecto || '') === 'C';
+    const laderaLabel = isLadera ? 'ALTA (Relieve cordillerano / ladera)' : 'BAJA A MODERADA EN CABECERA (Planicie aluvial / delta; revisar taludes de acceso)';
+    const laderaDot = isLadera ? 'crit' : 'warn';
 
     // Calcular distancia real punto-polilínea a fallas geológicas cercanas (<= 75 km)
     let fallasCercanas = [];
@@ -6370,9 +6440,9 @@ function openFichaPOTModal() {
                 <span class="sc-pot-kpi-sub">Aa=${m.aa.toFixed(2)} g · Suelo ${escapeHtml(m.suelo_defecto || 'E')}</span>
             </div>
             <div class="sc-pot-kpi-card">
-                <span class="sc-pot-kpi-label">Sismos observados (≤ 50 km)</span>
-                <span class="sc-pot-kpi-value">${sismos50km.toLocaleString()}</span>
-                <span class="sc-pot-kpi-sub">Mmax: ${maxMag50km > 0 ? maxMag50km.toFixed(1) + ' M' : 's/d'} (1993–2026)</span>
+                <span class="sc-pot-kpi-label">Sismos ≤ 30 km / ≤ 50 km</span>
+                <span class="sc-pot-kpi-value">${sismos30km.toLocaleString()} / ${sismos50km.toLocaleString()}</span>
+                <span class="sc-pot-kpi-sub">Prioridad: ${potPrioFicha.label} (${potPrioFicha.score}/10)</span>
             </div>
             <div class="sc-pot-kpi-card">
                 <span class="sc-pot-kpi-label">Capacidad / Conectividad</span>
@@ -6403,7 +6473,7 @@ function openFichaPOTModal() {
             <div class="sc-pot-card">
                 <h4 class="sc-pot-card-title">${MODAL_ICONS.building}<span>2. Parámetros Oficiales NSR-10</span></h4>
                 <p><strong>Zona de Amenaza Sísmica:</strong> <span class="status-pill critico">${escapeHtml(m.zona)}</span></p>
-                <p><strong>Coeficientes de Aceleración:</strong> Aa = ${m.aa.toFixed(2)} g | Av = ${m.av.toFixed(2)} g</p>
+                <p><strong>Coeficientes NSR-10 (Apéndice A-4):</strong> Aa = ${m.aa.toFixed(2)} g | Av = ${m.av.toFixed(2)} (adim.)${m.codigo_dane ? ` · DANE ${escapeHtml(m.codigo_dane)}` : ''}</p>
                 <p><strong>Perfil de Suelo Referencial:</strong> Tipo ${escapeHtml(m.suelo_defecto || 'E')} (Fa=${factors.Fa}, Fv=${factors.Fv})</p>
                 <p><strong>PGA Esperado en Superficie:</strong> <strong class="sc-pot-metric-highlight">${pgaDiseno} g</strong></p>
             </div>
@@ -6412,7 +6482,7 @@ function openFichaPOTModal() {
         <div class="sc-pot-card">
             <h4 class="sc-pot-card-title">${MODAL_ICONS.sismo}<span>3. Contexto Sismotectónico y Exposición de Líneas Vitales</span></h4>
             <p><strong>Geología Local:</strong> ${escapeHtml(m.geologia)}</p>
-            <p><strong>Sismos Instrumentales en 50 km:</strong> ${sismos50km} eventos (Magnitud máx: ${maxMag50km > 0 ? maxMag50km.toFixed(1) : 's/d'})</p>
+            <p><strong>Sismos Instrumentales:</strong> Cabecera ≤ 30 km: ${sismos30km} (Mmax ${maxMag30km > 0 ? maxMag30km.toFixed(1) : 's/d'}) · Subregional ≤ 50 km: ${sismos50km} (Mmax ${maxMag50km > 0 ? maxMag50km.toFixed(1) : 's/d'})</p>
             <p><strong>Eventos Históricos de Referencia:</strong> ${escapeHtml(m.ultimo_destructor)}</p>
             <p><strong>Fallas Cartografiadas Próximas:</strong> ${fallasCercanas.length > 0 ? fallasCercanas.map(f => `${escapeHtml(f.nombre)} (${f.dist} km)`).join(', ') : 'Sin trazas dentro de 75 km en capa local'}</p>
             <p><strong>Infraestructura Crítica en 45 km:</strong> ${nearbyInfra.length > 0 ? nearbyInfra.slice(0, 6).map(i => `${escapeHtml(i.nombre)} (${i.distKm} km)`).join('; ') : 'Sin nodos mapeados en 45 km — verificar red local REPS/DIMAR'}</p>
@@ -6441,8 +6511,8 @@ function openFichaPOTModal() {
                     </tr>
                     <tr>
                         <td><strong>Inestabilidad de Laderas</strong></td>
-                        <td><span class="sc-pot-dot sc-pot-dot--warn"></span>ALTA / VARIABLE</td>
-                        <td>Susceptibilidad potencial a bloqueos viales y fluviales por saturación hídrica cosísmica.</td>
+                        <td><span class="sc-pot-dot sc-pot-dot--${laderaDot}"></span>${laderaLabel}</td>
+                        <td>Criterio geomorfológico orientador (escala regional; no apto para zonificación detallada 1:2.000 urbana ni 1:25.000 rural del Decreto 1807/2014).</td>
                     </tr>
                 </tbody>
             </table>
@@ -6961,13 +7031,13 @@ const SHAKEMAP_SCENARIOS = {
         nombre: 'Sismo 10 de Agosto (San José del Palmar - Losa Benioff)',
         anio: 2026,
         fechaCompleta: '10 de Agosto de 2026',
-        tipoEvento: 'Instrumental Profundo',
-        noticiaUrl: 'https://www.sgc.gov.co/',
-        noticiaTexto: 'Boletín SGC - Sismo San José del Palmar',
+        tipoEvento: 'Escenario Determinista Orientativo (SGC2026pqqmro · Intermedio)',
+        noticiaUrl: 'https://sgc.gov.co/detallesismo/SGC2026pqqmro/origen',
+        noticiaTexto: 'Boletín oficial SGC (ID SGC2026pqqmro) · 07:34 a. m. · 103 km',
         mw: 7.4,
-        profundidad: 108,
+        profundidad: 103,
         epicentro: [-76.24, 4.97], // [lng, lat] San José del Palmar
-        falla: 'Losa de Subducción Placa de Nazca (Intraplaca Profunda ~108 km)',
+        falla: 'Losa de Subducción Placa de Nazca (Intraplaca Intermedia 103 km · Escenario demostrativo)',
         pgaMax: '0.42 g',
         radioDestrKm: 28,
         strikeDeg: 25, // Rumbo N25E
@@ -7402,14 +7472,19 @@ const COORDS_ISTMINA = [-76.683, 5.161];
 const COORDS_MEDELLIN = [-75.567, 6.247];
 const COORDS_SUCRE_SINCELEJO = [-75.397, 9.304];
 
-function calculateETA(epi, targetCoords, velKmS) {
+function calculateETA(epi, targetCoords, velKmS, depthKm = 0) {
     if (!epi || !targetCoords) return '--';
     const cosLat = Math.cos(((epi[1] + targetCoords[1]) / 2) * Math.PI / 180);
     const dx = (targetCoords[0] - epi[0]) * 111.32 * cosLat;
     const dy = (targetCoords[1] - epi[1]) * 110.57;
-    const distKm = Math.hypot(dx, dy);
-    const etaSec = distKm / velKmS;
-    return `${etaSec.toFixed(1)} s (${Math.round(distKm)} km)`;
+    const epiDistKm = Math.hypot(dx, dy);
+    const zKm = Math.max(0, Number(depthKm) || 0);
+    // SG-H02: Distancia hipocentral 3D incorporando la profundidad focal
+    const hypoDistKm = Math.hypot(epiDistKm, zKm);
+    const etaSec = hypoDistKm / velKmS;
+    return zKm > 0
+        ? `${etaSec.toFixed(1)} s (${Math.round(hypoDistKm)} km hipoc. / ${Math.round(epiDistKm)} km epic.)`
+        : `${etaSec.toFixed(1)} s (${Math.round(epiDistKm)} km)`;
 }
 
 function updateWaveUI() {
@@ -7422,17 +7497,18 @@ function updateWaveUI() {
     }
     if (currentShakemapData && currentShakemapData.epicentro) {
         const epi = currentShakemapData.epicentro;
+        const depthKm = Number(currentShakemapData.profundidad) || 0;
         if (shakemapEtaQuibdo) {
-            shakemapEtaQuibdo.innerText = `Onda S: ${calculateETA(epi, COORDS_QUIBDO, WAVE_VEL_S_KMS)}`;
+            shakemapEtaQuibdo.innerText = `Onda S: ${calculateETA(epi, COORDS_QUIBDO, WAVE_VEL_S_KMS, depthKm)}`;
         }
         if (shakemapEtaIstmina) {
-            shakemapEtaIstmina.innerText = `Onda S: ${calculateETA(epi, COORDS_ISTMINA, WAVE_VEL_S_KMS)}`;
+            shakemapEtaIstmina.innerText = `Onda S: ${calculateETA(epi, COORDS_ISTMINA, WAVE_VEL_S_KMS, depthKm)}`;
         }
         if (shakemapEtaMedellin) {
-            shakemapEtaMedellin.innerText = `Onda S: ${calculateETA(epi, COORDS_MEDELLIN, WAVE_VEL_S_KMS)}`;
+            shakemapEtaMedellin.innerText = `Onda S: ${calculateETA(epi, COORDS_MEDELLIN, WAVE_VEL_S_KMS, depthKm)}`;
         }
         if (shakemapEtaSucre) {
-            shakemapEtaSucre.innerText = `Onda S: ${calculateETA(epi, COORDS_SUCRE_SINCELEJO, WAVE_VEL_S_KMS)}`;
+            shakemapEtaSucre.innerText = `Onda S: ${calculateETA(epi, COORDS_SUCRE_SINCELEJO, WAVE_VEL_S_KMS, depthKm)}`;
         }
     }
 }

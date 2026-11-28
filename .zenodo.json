@@ -1,0 +1,22 @@
+{
+  "title": "SismoChocó (v1.0.0-tesis): Mediación Interactiva de Información Sismológica del Chocó",
+  "upload_type": "software",
+  "version": "1.0.0-tesis",
+  "publication_date": "2026-11-28",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Gálvez Giraldo, Yonathan Andrés",
+      "affiliation": "Universidad de Caldas, Facultad de Artes y Humanidades, Maestría en Diseño y Creación Interactiva"
+    }
+  ],
+  "description": "Artefacto digital interactivo desarrollado mediante Investigación a través del Diseño (RtD) para la mediación de información sismológica compleja en el departamento del Chocó, Colombia (catálogo consolidado 1993-2026, parámetros NSR-10 auditados contra Apéndice A-4 y diagnóstico territorial orientador). Versión congelada de soporte a tesis de maestría.",
+  "keywords": [
+    "Research through Design",
+    "Information Design",
+    "Seismology",
+    "Chocó",
+    "NSR-10",
+    "Visual Analytics"
+  ]
+}

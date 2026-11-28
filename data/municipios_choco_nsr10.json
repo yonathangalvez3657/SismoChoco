@@ -17,14 +17,16 @@
     "categoria_ley617": "Categoría 4 (CGN Res. 429/2024; vig. 2025; prev. Cat. 3)",
     "aislamiento_modal": false,
     "acceso_principal": "Multimodal (Vía nacional, Aeropuerto El Caraño y Río Atrato)",
-    "entorno_geografico": "Valle Fluvial Atrato (Capital)"
+    "entorno_geografico": "Valle Fluvial Atrato (Capital)",
+    "codigo_dane": "27001",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "bahia_solano",
     "nombre": "Bahía Solano (Mutis)",
     "lat": 6.2183,
     "lng": -77.4044,
-    "aa": 0.4,
+    "aa": 0.45,
     "av": 0.4,
     "zona": "Alta",
     "suelo_defecto": "D",
@@ -37,14 +39,16 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Marítimo / Fluvial + Aéreo local (Sin carretera nacional)",
-    "entorno_geografico": "Litoral Pacífico"
+    "entorno_geografico": "Litoral Pacífico",
+    "codigo_dane": "27075",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "nuqui",
     "nombre": "Nuquí",
     "lat": 5.7117,
     "lng": -77.2708,
-    "aa": 0.4,
+    "aa": 0.45,
     "av": 0.4,
     "zona": "Alta",
     "suelo_defecto": "D",
@@ -57,7 +61,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Marítimo / Fluvial + Aéreo local (Sin carretera nacional)",
-    "entorno_geografico": "Litoral Pacífico"
+    "entorno_geografico": "Litoral Pacífico",
+    "codigo_dane": "27495",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "jurado",
@@ -77,14 +83,16 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Marítimo / Fluvial + Aéreo local (Sin carretera nacional)",
-    "entorno_geografico": "Litoral Pacífico"
+    "entorno_geografico": "Litoral Pacífico",
+    "codigo_dane": "27372",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "bajo_baudo",
     "nombre": "Bajo Baudó (Pizarro)",
     "lat": 4.9547,
     "lng": -77.3658,
-    "aa": 0.4,
+    "aa": 0.45,
     "av": 0.4,
     "zona": "Alta",
     "suelo_defecto": "E",
@@ -97,7 +105,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Marítimo / Fluvial + Aéreo local (Sin carretera nacional)",
-    "entorno_geografico": "Litoral Pacífico"
+    "entorno_geografico": "Litoral Pacífico",
+    "codigo_dane": "27077",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "litoral_san_juan",
@@ -117,15 +127,17 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Marítimo / Fluvial + Aéreo local (Sin carretera nacional)",
-    "entorno_geografico": "Litoral Pacífico"
+    "entorno_geografico": "Litoral Pacífico",
+    "codigo_dane": "27250",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "bojaya",
     "nombre": "Bojayá (Bellavista)",
     "lat": 6.5517,
     "lng": -76.9022,
-    "aa": 0.35,
-    "av": 0.35,
+    "aa": 0.4,
+    "av": 0.4,
     "zona": "Alta",
     "suelo_defecto": "E",
     "geologia": "Llanura de inundación del Río Atrato y cuencas sedimentarias menores",
@@ -137,7 +149,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Valle Fluvial Atrato"
+    "entorno_geografico": "Valle Fluvial Atrato",
+    "codigo_dane": "27099",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "riosucio",
@@ -145,7 +159,7 @@
     "lat": 7.4417,
     "lng": -77.1139,
     "aa": 0.35,
-    "av": 0.3,
+    "av": 0.35,
     "zona": "Alta",
     "suelo_defecto": "E",
     "geologia": "Complejo deltaico y ciénagas del Bajo Atrato, depósitos pantanosos",
@@ -157,15 +171,17 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Valle Fluvial Atrato"
+    "entorno_geografico": "Valle Fluvial Atrato",
+    "codigo_dane": "27615",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "istmina",
     "nombre": "Istmina",
     "lat": 5.1583,
     "lng": -76.6853,
-    "aa": 0.35,
-    "av": 0.35,
+    "aa": 0.4,
+    "av": 0.4,
     "zona": "Alta",
     "suelo_defecto": "D",
     "geologia": "Terrazas aluviales del Río San Juan y gravas auríferas consolidadas",
@@ -177,7 +193,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": false,
     "acceso_principal": "Terrestre (Corredor vial regional / nacional)",
-    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato"
+    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato",
+    "codigo_dane": "27361",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "tado",
@@ -197,7 +215,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": false,
     "acceso_principal": "Terrestre (Corredor vial regional / nacional)",
-    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato"
+    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato",
+    "codigo_dane": "27787",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "condoto",
@@ -217,7 +237,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": false,
     "acceso_principal": "Terrestre (Corredor vial regional / nacional)",
-    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato"
+    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato",
+    "codigo_dane": "27205",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "el_carmen_de_atrato",
@@ -237,14 +259,16 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": false,
     "acceso_principal": "Terrestre (Corredor vial regional / nacional)",
-    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato"
+    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato",
+    "codigo_dane": "27245",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "san_jose_del_palmar",
     "nombre": "San José del Palmar",
     "lat": 4.9758,
     "lng": -76.2292,
-    "aa": 0.3,
+    "aa": 0.35,
     "av": 0.3,
     "zona": "Alta",
     "suelo_defecto": "B",
@@ -257,7 +281,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": false,
     "acceso_principal": "Terrestre (Corredor vial regional / nacional)",
-    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato"
+    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato",
+    "codigo_dane": "27660",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "alto_baudo",
@@ -277,14 +303,16 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Serranía del Baudó"
+    "entorno_geografico": "Serranía del Baudó",
+    "codigo_dane": "27025",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "medio_baudo",
     "nombre": "Medio Baudó (Boca de Pepé)",
     "lat": 5.1167,
     "lng": -77.0167,
-    "aa": 0.4,
+    "aa": 0.45,
     "av": 0.4,
     "zona": "Alta",
     "suelo_defecto": "E",
@@ -297,15 +325,17 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Serranía del Baudó"
+    "entorno_geografico": "Serranía del Baudó",
+    "codigo_dane": "27430",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "acandi",
     "nombre": "Acandí",
     "lat": 8.5108,
     "lng": -77.2783,
-    "aa": 0.3,
-    "av": 0.3,
+    "aa": 0.25,
+    "av": 0.25,
     "zona": "Alta",
     "suelo_defecto": "D",
     "geologia": "Planicie aluvial y litoral del Caribe chocoano (Golfo de Urabá)",
@@ -317,15 +347,17 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Marítimo Caribe / Fluvial + Aéreo (Sin vía nacional continua)",
-    "entorno_geografico": "Litoral Caribe / Darién"
+    "entorno_geografico": "Litoral Caribe / Darién",
+    "codigo_dane": "27006",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "unguia",
     "nombre": "Unguía",
     "lat": 8.0436,
     "lng": -77.0944,
-    "aa": 0.3,
-    "av": 0.3,
+    "aa": 0.25,
+    "av": 0.25,
     "zona": "Alta",
     "suelo_defecto": "D",
     "geologia": "Depósitos fluvio-lagunares y terrazas aluviales del Río Atrato",
@@ -337,7 +369,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Marítimo Caribe / Fluvial + Aéreo (Sin vía nacional continua)",
-    "entorno_geografico": "Litoral Caribe / Darién"
+    "entorno_geografico": "Litoral Caribe / Darién",
+    "codigo_dane": "27800",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "atrato",
@@ -357,7 +391,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": false,
     "acceso_principal": "Terrestre (Corredor vial regional / nacional)",
-    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato"
+    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato",
+    "codigo_dane": "27050",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "bagado",
@@ -365,7 +401,7 @@
     "lat": 5.4128,
     "lng": -76.4178,
     "aa": 0.35,
-    "av": 0.35,
+    "av": 0.3,
     "zona": "Alta",
     "suelo_defecto": "C",
     "geologia": "Transición entre vertiente cordillerana y valle aluvial del Río Andágueda",
@@ -377,7 +413,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Valle Fluvial Atrato"
+    "entorno_geografico": "Valle Fluvial Atrato",
+    "codigo_dane": "27073",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "certegui",
@@ -397,15 +435,17 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": false,
     "acceso_principal": "Terrestre (Corredor vial regional / nacional)",
-    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato"
+    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato",
+    "codigo_dane": "27160",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "el_canton_del_san_pablo",
     "nombre": "El Cantón del San Pablo (Managrú)",
     "lat": 5.3183,
     "lng": -76.7867,
-    "aa": 0.35,
-    "av": 0.35,
+    "aa": 0.4,
+    "av": 0.4,
     "zona": "Alta",
     "suelo_defecto": "E",
     "geologia": "Llanura aluvial del Río San Pablo y terrazas arcillosas",
@@ -417,14 +457,16 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Valle Fluvial Atrato"
+    "entorno_geografico": "Valle Fluvial Atrato",
+    "codigo_dane": "27135",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "lloro",
     "nombre": "Lloró",
     "lat": 5.5061,
     "lng": -76.5414,
-    "aa": 0.35,
+    "aa": 0.4,
     "av": 0.35,
     "zona": "Alta",
     "suelo_defecto": "E",
@@ -437,7 +479,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Valle Fluvial Atrato"
+    "entorno_geografico": "Valle Fluvial Atrato",
+    "codigo_dane": "27413",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "medio_atrato",
@@ -457,15 +501,17 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Valle Fluvial Atrato"
+    "entorno_geografico": "Valle Fluvial Atrato",
+    "codigo_dane": "27425",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "medio_san_juan",
     "nombre": "Medio San Juan (Andagoya)",
     "lat": 5.0931,
     "lng": -76.6961,
-    "aa": 0.35,
-    "av": 0.35,
+    "aa": 0.4,
+    "av": 0.4,
     "zona": "Alta",
     "suelo_defecto": "D",
     "geologia": "Terrazas aluviales del Río San Juan y confluencia con el Río Condoto",
@@ -477,14 +523,16 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Subregión San Juan"
+    "entorno_geografico": "Subregión San Juan",
+    "codigo_dane": "27450",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "novita",
     "nombre": "Nóvita",
     "lat": 4.9547,
     "lng": -76.6083,
-    "aa": 0.35,
+    "aa": 0.4,
     "av": 0.35,
     "zona": "Alta",
     "suelo_defecto": "C",
@@ -497,7 +545,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Subregión San Juan"
+    "entorno_geografico": "Subregión San Juan",
+    "codigo_dane": "27491",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "rio_iro",
@@ -517,7 +567,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Subregión San Juan"
+    "entorno_geografico": "Subregión San Juan",
+    "codigo_dane": "27580",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "rio_quito",
@@ -525,7 +577,7 @@
     "lat": 5.5278,
     "lng": -76.7556,
     "aa": 0.35,
-    "av": 0.35,
+    "av": 0.4,
     "zona": "Alta",
     "suelo_defecto": "E",
     "geologia": "Cuenca aluvial impactada por minería, suelos arenosos sueltos",
@@ -537,7 +589,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Valle Fluvial Atrato"
+    "entorno_geografico": "Valle Fluvial Atrato",
+    "codigo_dane": "27600",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "sipi",
@@ -557,15 +611,17 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Subregión San Juan"
+    "entorno_geografico": "Subregión San Juan",
+    "codigo_dane": "27745",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "union_panamericana",
     "nombre": "Unión Panamericana (Las Ánimas)",
     "lat": 5.3347,
     "lng": -76.6083,
-    "aa": 0.35,
-    "av": 0.35,
+    "aa": 0.4,
+    "av": 0.4,
     "zona": "Alta",
     "suelo_defecto": "D",
     "geologia": "Cruce geográfico entre las cuencas Atrato y San Juan, terrazas arcillosas",
@@ -577,7 +633,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": false,
     "acceso_principal": "Terrestre (Corredor vial regional / nacional)",
-    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato"
+    "entorno_geografico": "Cordillera / Eje Troncal San Juan–Atrato",
+    "codigo_dane": "27810",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "carmen_del_darien",
@@ -585,7 +643,7 @@
     "lat": 7.0867,
     "lng": -76.9733,
     "aa": 0.35,
-    "av": 0.3,
+    "av": 0.35,
     "zona": "Alta",
     "suelo_defecto": "E",
     "geologia": "Humedales y planicie aluvial del Río Curbaradó y Atrato",
@@ -597,7 +655,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Valle Fluvial Atrato"
+    "entorno_geografico": "Valle Fluvial Atrato",
+    "codigo_dane": "27150",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "belen_de_bajira",
@@ -605,7 +665,7 @@
     "lat": 7.3,
     "lng": -76.75,
     "aa": 0.35,
-    "av": 0.3,
+    "av": 0.35,
     "zona": "Alta",
     "suelo_defecto": "D",
     "geologia": "Zona de transición piedemonte-planicie del Darién",
@@ -617,7 +677,9 @@
     "categoria_ley617": "Categoría 6 (Ley 617/2000)",
     "aislamiento_modal": true,
     "acceso_principal": "Fluvial predominante / Vía terciaria intermitente",
-    "entorno_geografico": "Valle Fluvial Atrato"
+    "entorno_geografico": "Valle Fluvial Atrato",
+    "codigo_dane": "27493",
+    "fuente_nsr10": "Heredado de Riosucio (27615) en NSR-10 Apéndice A-4; municipio Nuevo Belén de Bajirá (DIVIPOLA 27493)"
   },
   {
     "id": "pereira",
@@ -1125,7 +1187,7 @@
     "departamento": "Valle del Cauca",
     "lat": 3.8833,
     "lng": -77.0333,
-    "aa": 0.35,
+    "aa": 0.4,
     "av": 0.35,
     "zona": "Alta",
     "suelo_defecto": "E",
@@ -1137,7 +1199,9 @@
     "categoria_ley617": "Referencia Regional (Fuera de Chocó)",
     "aislamiento_modal": false,
     "acceso_principal": "Red vial nacional (Eje Cafetero / Valle)",
-    "entorno_geografico": "Referencia Regional (Valle del Cauca)"
+    "entorno_geografico": "Referencia Regional (Valle del Cauca)",
+    "codigo_dane": "76109",
+    "fuente_nsr10": "NSR-10 Apéndice A-4 (Decreto 926/2010)"
   },
   {
     "id": "cartago",

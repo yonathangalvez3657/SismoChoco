@@ -152,3 +152,17 @@ Universidad de Caldas, Manizales, Colombia.
 ## 📄 Licencia
 
 Este proyecto se distribuye bajo la licencia **MIT** para el código fuente y **Creative Commons Atribución 4.0 Internacional (CC BY 4.0)** para los datos derivados y documentación técnica.
+
+---
+
+## Versión Congelada de Tesis (`v1.0.0-tesis` · 28 de noviembre de 2026)
+
+- **Estado de remediación (`P-01` a `P-08`):** 8/8 hallazgos críticos del Anexo 5 cerrados en código y verificados con pruebas automatizadas (`pytest` y `node --test`).
+- **Auditoría NSR-10 (31 municipios del Chocó):** Ver [`docs/auditoria_nsr10_31_municipios.csv`](docs/auditoria_nsr10_31_municipios.csv) (códigos DANE DIVIPOLA y coeficientes oficiales Apéndice A-4, Decreto 926 de 2010).
+- **Matriz de cierre de los 28 hallazgos:** Ver [`docs/matriz_28_hallazgos_cierre.md`](docs/matriz_28_hallazgos_cierre.md).
+- **Diccionario de datos del catálogo:** Ver [`docs/diccionario_datos_catalogo.md`](docs/diccionario_datos_catalogo.md).
+- **Espejo estático sin arranque en frío:** Configurado vía GitHub Actions (`.github/workflows/pages.yml`) para consulta ininterrumpida por jurados.
+- **Citabilidad y archivo permanente:** Metadatos listos en [`CITATION.cff`](CITATION.cff) y [`.zenodo.json`](.zenodo.json) para asignación de DOI en Zenodo sobre la etiqueta `v1.0.0-tesis`.
+- **Licencia y créditos:** Código fuente bajo **Licencia MIT** ([`LICENSE`](LICENSE)); documentación y datos derivados bajo **CC BY 4.0**. Fuentes primarias: Servicio Geológico Colombiano (SGC, incluido boletín oficial `SGC2026pqqmro`), IGAC, AIS (NSR-10), DANE DIVIPOLA, USGS y EMSC.
+- **Contacto institucional:** `yonathan.galvez3657@ucaldas.edu.co` — Maestría en Diseño y Creación Interactiva, Universidad de Caldas.
+- **Privacidad:** El panel opcional de métricas de interacción (tecla `T`) opera exclusivamente en memoria local del navegador, es anónimo y no transmite datos a servidores externos.

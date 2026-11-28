@@ -45,6 +45,8 @@ const fns = [
     'buildCompatibleGeoJSON',
     'computeFeatureCollectionBbox',
     'buildChunkedCompatibleGeoJSON',
+    'computeTerritorialPriorityIndex',
+    'calculateETA',
 ];
 const infraMatch = /const INFRA_COLORS = \{[\s\S]*?\n\};/.exec(mainJs);
 assert.ok(infraMatch, 'No se encontró INFRA_COLORS en main.js');
@@ -389,4 +391,43 @@ test('Exportación GeoJSON cumple RFC 7946 2D estricto compatible con QGIS, ArcG
         }
     }
     assert.equal(allIds.size, 23500);
+});
+
+
+test('P-03 / F-DE-02 / F-DE-04: Quibdó Perfil E usa Fv=2.60 (T0=0.25, Tc=1.19, TL=6.24), vértices exactos y bloqueo Perfil F', () => {
+    const q = municipios.find(m => m.id === 'quibdo');
+    const specE = context.calcularEspectroNSR10(q.aa, q.av, 'E', 1.0);
+    assert.equal(specE.Fa, 1.05);
+    assert.equal(specE.Fv, 2.60);
+    assert.equal(Number(specE.T0.toFixed(2)), 0.25);
+    assert.equal(Number(specE.Tc.toFixed(2)), 1.19);
+    assert.equal(Number(specE.TL.toFixed(2)), 6.24);
+    assert.equal(Number(specE.SaMax.toFixed(2)), 0.92);
+    assert.ok(specE.periods.includes(parseFloat(specE.T0.toFixed(3))));
+    assert.ok(specE.periods.includes(parseFloat(specE.Tc.toFixed(3))));
+    assert.ok(specE.periods.includes(parseFloat(specE.TL.toFixed(3))));
+
+    const specF = context.calcularEspectroNSR10(q.aa, q.av, 'F', 1.0);
+    assert.equal(specF.requiresSiteStudy, true);
+    assert.match(mainJs, /Exportación bloqueada para Perfil de Suelo F/);
+});
+
+test('SG-H02 / GT-01 / P-04 / P-06 / P-07: ETA 3D hipocentral, prioridad multicriterio diferenciada y limpieza HTML', () => {
+    const eta2d = context.calculateETA([-76.24, 4.97], [-76.683, 5.161], 3.5, 0);
+    const eta3d = context.calculateETA([-76.24, 4.97], [-76.683, 5.161], 3.5, 103);
+    assert.ok(parseFloat(eta3d) > parseFloat(eta2d) + 12, `ETA 3D (${eta3d}) debe superar a 2D (${eta2d})`);
+    assert.ok(eta3d.includes('hipoc.'));
+
+    // GT-01: El índice multicriterio debe diferenciar los 31 municipios del Chocó (no 31/31 CRÍTICO)
+    const chocoMuns = municipios.filter(m => m.departamento === 'Chocó');
+    const labels = new Set(chocoMuns.map(m => context.computeTerritorialPriorityIndex(m, 30).label));
+    assert.ok(labels.size >= 2, `El índice territorial debe producir múltiples categorías, obtuvo: ${[...labels].join(', ')}`);
+
+    const html = fs.readFileSync(path.join(APP_DIR, 'index.html'), 'utf8');
+    assert.doesNotMatch(html, /Zona de influencia \/ retiro \(5 km\)/i);
+    assert.doesNotMatch(html, /Conectando a base de datos/i);
+    assert.doesNotMatch(html, /gmail\.com|312\s*273\s*0311/i);
+    assert.ok(html.includes('SGC2026pqqmro'));
+    assert.ok(html.includes('yonathan.galvez3657@ucaldas.edu.co'));
+    assert.ok(html.includes('0.25 s') && html.includes('1.19 s') && html.includes('6.24 s'));
 });

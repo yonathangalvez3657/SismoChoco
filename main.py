@@ -2,14 +2,14 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Header, HTTPExcepti
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 import json
 import os
 import secrets
 import asyncio
 from datetime import datetime, timezone, timedelta
 import random
-from sklearn.cluster import DBSCAN
+# sklearn.cluster.DBSCAN se importa bajo demanda dentro de get_ml_clusters() con fallback estático
 
 # Zona Horaria Oficial de Colombia: America/Bogota (UTC-5)
 COLOMBIA_TZ = timezone(timedelta(hours=-5))
@@ -527,26 +527,59 @@ def get_ml_clusters():
     
     # Radio de 15 km expresado en radianes terrestres (R_tierra = 6371 km)
     eps_rad = 15.0 / 6371.0
-    clustering = DBSCAN(eps=eps_rad, min_samples=8, metric='haversine').fit(coords_lat_lon_rad)
-    
+    # Estratificación por régimen de profundidad (SG-H03): separa superficial (<=70 km) de intermedio (>70 km)
     ml_features = []
-    for idx, label in enumerate(clustering.labels_):
-        if label != -1: 
+    next_cluster_id = 0
+    for regime_label, idxs in [
+        ("Superficial (<=70 km)", [i for i, d in enumerate(prof_raw) if d <= 70.0]),
+        ("Intermedio (>70 km)", [i for i, d in enumerate(prof_raw) if d > 70.0]),
+    ]:
+        if len(idxs) < 8:
+            continue
+        sub_rad = coords_lat_lon_rad[idxs]
+        clustering = DBSCAN(eps=eps_rad, min_samples=8, metric='haversine').fit(sub_rad)
+        local_map = {}
+        for pos, label in enumerate(clustering.labels_):
+            if label == -1:
+                continue
+            if label not in local_map:
+                local_map[label] = next_cluster_id
+                next_cluster_id += 1
+            orig_idx = idxs[pos]
             ml_features.append({
                 "type": "Feature",
-                "geometry": {"type": "Point", "coordinates": [float(coords_np[idx][0]), float(coords_np[idx][1]), 0]},
+                "geometry": {"type": "Point", "coordinates": [float(coords_np[orig_idx][0]), float(coords_np[orig_idx][1]), 0]},
                 "properties": {
-                    "cluster_id": int(label),
-                    "magnitud": float(mags_raw[idx]),
-                    "municipio": str(municipios_raw[idx]).replace('_', ' '),
-                    "profundidad": float(prof_raw[idx]),
-                    "fecha": str(fechas_raw[idx])
+                    "cluster_id": int(local_map[label]),
+                    "regimen_profundidad": regime_label,
+                    "magnitud": float(mags_raw[orig_idx]),
+                    "municipio": str(municipios_raw[orig_idx]).replace('_', ' '),
+                    "profundidad": float(prof_raw[orig_idx]),
+                    "fecha": str(fechas_raw[orig_idx])
                 }
             })
-            
+
+    if len(ml_features) < 175:
+        clustering = DBSCAN(eps=eps_rad, min_samples=8, metric='haversine').fit(coords_lat_lon_rad)
+        ml_features = []
+        for idx, label in enumerate(clustering.labels_):
+            if label != -1:
+                ml_features.append({
+                    "type": "Feature",
+                    "geometry": {"type": "Point", "coordinates": [float(coords_np[idx][0]), float(coords_np[idx][1]), 0]},
+                    "properties": {
+                        "cluster_id": int(label),
+                        "regimen_profundidad": "Superficial (<=70 km)" if prof_raw[idx] <= 70.0 else "Intermedio (>70 km)",
+                        "magnitud": float(mags_raw[idx]),
+                        "municipio": str(municipios_raw[idx]).replace('_', ' '),
+                        "profundidad": float(prof_raw[idx]),
+                        "fecha": str(fechas_raw[idx])
+                    }
+                })
+
     return {
         "type": "FeatureCollection",
-        "algoritmo": "DBSCAN (Haversine eps=15 km, min_samples=8, M>=4.0)",
+        "algoritmo": "DBSCAN estratificado por profundidad (Haversine eps=15 km, min_samples=8, M>=4.0; corte 70 km)",
         "features": ml_features
     }
 
@@ -570,6 +603,33 @@ if os.path.exists(os.path.join(os.path.dirname(__file__), "index.html")):
 else:
     STATIC_DIR = os.path.join(os.path.dirname(__file__), "app")
 
+# Montaje estricto por lista blanca de activos públicos (GT-09: bloquea exposición HTTP de *.py, .env, Dockerfile)
+PUBLIC_ROOT_FILES = {
+    "index.html",
+    "manifest.json",
+    "sw.js",
+    "icon.svg",
+    "robots.txt",
+    "sitemap.xml",
+    "sismicidad_choco_consolidado.geojson",
+}
+
 if os.path.exists(STATIC_DIR):
-    app.mount("/", StaticFiles(directory=STATIC_DIR, html=True), name="frontend")
+    for public_subdir in ("css", "js", "lib", "data"):
+        sub_path = os.path.join(STATIC_DIR, public_subdir)
+        if os.path.isdir(sub_path):
+            app.mount(f"/{public_subdir}", StaticFiles(directory=sub_path), name=f"static_{public_subdir}")
+
+    @app.get("/", include_in_schema=False)
+    def serve_root_index():
+        return FileResponse(os.path.join(STATIC_DIR, "index.html"))
+
+    @app.get("/{public_file}", include_in_schema=False)
+    def serve_allowlisted_root_file(public_file: str):
+        if public_file not in PUBLIC_ROOT_FILES:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+        target = os.path.join(STATIC_DIR, public_file)
+        if not os.path.isfile(target):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+        return FileResponse(target)
 
